@@ -320,6 +320,9 @@ import xyz.nextalone.nagram.ui.folders.FoldersHelper;
 
 public class DialogsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, FloatingDebugProvider, FactorAnimator.Target, MainTabsActivity.TabFragmentDelegate {
     private final int ADDITIONAL_LIST_HEIGHT_DP = Build.VERSION.SDK_INT >= 31 ? 48 : 0;
+    private int secretTapCount = 0;
+    private long lastSecretTapTime = 0;
+    private boolean isSecretChatUnlocked = false;
 
     private static final boolean TMP_DISABLE_TOPICS_TWO_COLUMNS = false;
 
@@ -4001,7 +4004,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             Drawable thumb = user != null && user.photo != null && user.photo.strippedBitmap != null ? user.photo.strippedBitmap : avatarDrawable;
             imageView.setImage(ImageLocation.getForUserOrChat(currentAccount, user, ImageLocation.TYPE_SMALL), "50_50", ImageLocation.getForUserOrChat(user, ImageLocation.TYPE_STRIPPED), "50_50", thumb, user);
         }
+        actionBar.setOnClickListener(v -> {
+            long currentTime = System.currentTimeMillis();
+            if (currentTime - lastSecretTapTime > 500) {
+                secretTapCount = 1;
+            } else {
+                secretTapCount++;
+            }
+            lastSecretTapTime = currentTime;
 
+            if (secretTapCount == 3) {
+                secretTapCount = 0;
+                isSecretChatUnlocked = !isSecretChatUnlocked;
+                                if (viewPages != null) {
+                    for (ViewPage page : viewPages) {
+                        if (page != null && page.dialogsAdapter != null) {
+                            page.dialogsAdapter.notifyDataSetChanged();
+                        }
+                    }
+                                }
+            }
+        });
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -11575,11 +11598,24 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             return frozenDialogsList;
         }
         MessagesController messagesController = AccountInstance.getInstance(currentAccount).getMessagesController();
-        if (dialogsType == DIALOGS_TYPE_DEFAULT) {
+                if (dialogsType == DIALOGS_TYPE_DEFAULT) {
+            ArrayList<TLRPC.Dialog> result;
             if (folderId == 0 && isAllChatsUnreadOnlyList()) {
-                return messagesController.dialogsUnreadOnly;
+                result = messagesController.dialogsUnreadOnly;
+            } else {
+                result = messagesController.getDialogs(folderId);
             }
-            return messagesController.getDialogs(folderId);
+            if (!isSecretChatUnlocked && result != null) {
+                ArrayList<TLRPC.Dialog> filtered = new ArrayList<>();
+                for (int i = 0; i < result.size(); i++) {
+                    TLRPC.Dialog d = result.get(i);
+                    if (!DialogObject.isEncryptedDialog(d.id)) {
+                        filtered.add(d);
+                    }
+                }
+                return filtered;
+            }
+            return result;
         } else if (dialogsType == DIALOGS_TYPE_WIDGET || dialogsType == DIALOGS_TYPE_IMPORT_HISTORY) {
             return messagesController.dialogsServerOnly;
         } else if (dialogsType == DIALOGS_TYPE_ADD_USERS_TO) {
