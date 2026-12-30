@@ -1219,10 +1219,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 continue;
             }
             if (DialogObject.isEncryptedDialog(dialog.id)) {
-                TLRPC.EncryptedChat encryptedChat = messagesController.getEncryptedChat(DialogObject.getEncryptedChatId(dialog.id));
-                if (encryptedChat != null) {
-                    currentUser = messagesController.getUser(encryptedChat.user_id);
-                }
+                continue;
             } else {
                 if (DialogObject.isUserDialog(dialog.id)) {
                     currentUser = messagesController.getUser(dialog.id);
