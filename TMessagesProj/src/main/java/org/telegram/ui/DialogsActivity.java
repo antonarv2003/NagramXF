@@ -7580,6 +7580,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onPause() {
         super.onPause();
+        if (isSecretChatUnlocked) {
+            isSecretChatUnlocked = false;
+            if (viewPages != null) {
+                for (int a = 0; a < viewPages.length; a++) {
+                    if (viewPages[a] != null && viewPages[a].dialogsAdapter != null) {
+                        viewPages[a].dialogsAdapter.notifyDataSetChanged();
+                    }
+                }
+            }
+        }
         endListViews();
         if (storiesBulletin != null) {
             storiesBulletin.hide();
