@@ -12174,7 +12174,7 @@ public class MessageObject {
     }
 
     public boolean isNoforwards() {
-        DialogObject.isEncryptedDialog(getDialogId());
+        return DialogObject.isEncryptedDialog(getDialogId());
     }
     public boolean canEditMedia() {
         if (isSecretMedia() || isEphemeralAndNotWelcome()) {
