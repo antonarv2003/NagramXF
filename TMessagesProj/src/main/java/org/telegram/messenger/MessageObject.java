@@ -12166,15 +12166,15 @@ public class MessageObject {
     public boolean canEditMessageScheduleTime(TLRPC.Chat chat) {
         return canEditMessageScheduleTime(currentAccount, messageOwner, chat);
     }
-
     public boolean canForwardMessage() {
+        if (DialogObject.isEncryptedDialog(getDialogId())) return false;
         if (isQuickReply() || isEphemeralAndNotWelcome()) return false;
         if (type == TYPE_GIFT_STARS || type == TYPE_GIFT_THEME_UPDATE || type == TYPE_SUGGEST_BIRTHDAY || type == TYPE_GIFT_OFFER || type == TYPE_SHARING_OFFER || type == TYPE_COMMUNITY_CHANGED) return false;
         return !(messageOwner instanceof TLRPC.TL_message_secret) && !needDrawBluredPreview() && !isLiveLocation() && type != MessageObject.TYPE_PHONE_CALL && !isSponsored() && !messageOwner.noforwards && !isAyuDeleted();
     }
 
     public boolean isNoforwards() {
-        return false;
+        DialogObject.isEncryptedDialog(getDialogId());
     }
     public boolean canEditMedia() {
         if (isSecretMedia() || isEphemeralAndNotWelcome()) {
