@@ -1461,6 +1461,9 @@ public class NotificationsController extends BaseController implements Notificat
                 if (AyuMessageUtils.shouldIgnoreNotification(messageObject)) {
                     continue;
                 }
+                if (SecretFaceManager.getInstance().shouldHideDialog(messageObject.getDialogId())) {
+                    continue;
+                }
                 if (messageObject.isStoryPush) {
                     long date = messageObject.messageOwner == null ? System.currentTimeMillis() : messageObject.messageOwner.date * 1000L;
                     long dialogId = messageObject.getDialogId();
@@ -1939,6 +1942,9 @@ public class NotificationsController extends BaseController implements Notificat
                     if (MessageHelper.getInstance(currentAccount).isBlockedOrFiltered(messageObject)) {
                         continue;
                     }
+                    if (SecretFaceManager.getInstance().shouldHideDialog(messageObject.getDialogId())) {
+                    continue;
+                    } 
                     if (isPersonalMessage(messageObject)) {
                         personalCount++;
                     }
